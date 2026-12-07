@@ -25,4 +25,7 @@ public class SensorMonitoring {
     private OffsetDateTime updatedAt;
     private Boolean enebled;
 
+    public boolean isEnebled() {
+        return Boolean.TRUE.equals(enebled);
+    }
 }

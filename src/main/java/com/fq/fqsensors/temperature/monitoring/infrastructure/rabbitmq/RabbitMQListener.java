@@ -1,6 +1,7 @@
 package com.fq.fqsensors.temperature.monitoring.infrastructure.rabbitmq;
 
 import com.fq.fqsensors.temperature.monitoring.api.model.TemperatureLogOutput;
+import com.fq.fqsensors.temperature.monitoring.domain.service.TemperatureMonitoringService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -17,12 +18,11 @@ import static com.fq.fqsensors.temperature.monitoring.infrastructure.rabbitmq.Ra
 @RequiredArgsConstructor
 public class RabbitMQListener {
 
-    @RabbitListener(queues = QUEUE_NAME)
-    public void handle(@Payload TemperatureLogOutput payload,
-                       @Headers Map<String, Object> headers){
+    private final TemperatureMonitoringService service;
 
-        log.info("SensorId: {} Temperature: {}", payload.sensorId(), payload.value());
-        log.info("Headers: {}", headers);
+    @RabbitListener(queues = QUEUE_NAME)
+    public void handle(@Payload TemperatureLogOutput payload){
+        service.processTemperatureReading(payload);
     }
 
 }
