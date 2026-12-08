@@ -54,7 +54,6 @@ public class SensorMonitoringController {
     public void disable(@PathVariable TSID sensorId){
         SensorMonitoring sensorMonitoring = getSensorMonitoring(sensorId);
         if (Boolean.FALSE.equals(sensorMonitoring.getEnebled())){
-            Thread.sleep(Duration.ofSeconds(10));
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT);
         }
         sensorMonitoring.setEnebled(false);
