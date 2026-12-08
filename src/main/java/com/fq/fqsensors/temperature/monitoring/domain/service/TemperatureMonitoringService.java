@@ -25,6 +25,7 @@ public class TemperatureMonitoringService {
 
     @Transactional
     public void processTemperatureReading(TemperatureLogOutput temperatureLogOutput){
+
         sensorMonitoringRepository.findById(new SensorId(temperatureLogOutput.sensorId()))
                 .ifPresentOrElse(sensor -> handleSensorMonitoring(temperatureLogOutput, sensor),
                         () -> logIgnoredTemperature(temperatureLogOutput));

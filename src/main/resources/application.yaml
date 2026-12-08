@@ -26,3 +26,9 @@ spring:
     listener:
       simple:
         prefetch: 5
+        retry:
+          enabled: true
+          initial-interval: 10s
+          max-interval: 30s
+          multiplier: 2
+          max-retries: 4
