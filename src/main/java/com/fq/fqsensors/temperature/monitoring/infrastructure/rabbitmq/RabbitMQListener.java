@@ -1,6 +1,7 @@
 package com.fq.fqsensors.temperature.monitoring.infrastructure.rabbitmq;
 
 import com.fq.fqsensors.temperature.monitoring.api.model.TemperatureLogOutput;
+import com.fq.fqsensors.temperature.monitoring.domain.service.SensorAlertService;
 import com.fq.fqsensors.temperature.monitoring.domain.service.TemperatureMonitoringService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -8,18 +9,26 @@ import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Component;
 
 
-import static com.fq.fqsensors.temperature.monitoring.infrastructure.rabbitmq.RabbitMQConfig.QUEUE_NAME;
+import static com.fq.fqsensors.temperature.monitoring.infrastructure.rabbitmq.RabbitMQConfig.QUEUE_ALERTING;
+import static com.fq.fqsensors.temperature.monitoring.infrastructure.rabbitmq.RabbitMQConfig.QUEUE_PROCESS_TEMPERATURE;
 
 
 @Component
 @RequiredArgsConstructor
 public class RabbitMQListener {
 
-    private final TemperatureMonitoringService service;
+    private final TemperatureMonitoringService temperatureMonitoringService;
+    private final SensorAlertService alertService;
 
-    @RabbitListener(queues = QUEUE_NAME, concurrency = "2-3")
-    public void handle(@Payload TemperatureLogOutput payload){
-        service.processTemperatureReading(payload);
+    @RabbitListener(queues = QUEUE_PROCESS_TEMPERATURE, concurrency = "2-3")
+    public void handleProcessTemperature(@Payload TemperatureLogOutput payload){
+        temperatureMonitoringService.processTemperatureReading(payload);
+    }
+
+    @RabbitListener(queues = QUEUE_ALERTING, concurrency = "2-3")
+    public void handleAlerting(@Payload TemperatureLogOutput payload)
+    {
+        alertService.handleAlert(payload);
     }
 
 }
